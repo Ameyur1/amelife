@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS visits (
   source TEXT NOT NULL,
   country TEXT NOT NULL,
   ip TEXT,
+  region TEXT,
   city TEXT,
   device TEXT NOT NULL
 );

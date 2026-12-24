@@ -1,3 +1,5 @@
+import { visitLocation } from './geo.js';
+
 const root = document.querySelector('#nc-root');
 const openButton = document.querySelector('#visits-open');
 const dialog = document.querySelector('#visits');
@@ -18,6 +20,19 @@ const names = {
 let days = '30';
 let next;
 let active;
+let geoIndex;
+
+// Load the same static file for every Chinese lookup. No IP is sent for geocoding.
+function chinaIndex() {
+  return geoIndex ??= fetch('/admin/geo-cn.json', { signal: AbortSignal.timeout(8000) })
+    .then(response => {
+      if (!response.ok) throw new Error('geo index unavailable');
+      return response.json();
+    }).catch(() => {
+      geoIndex = undefined;
+      return null;
+    });
+}
 
 function syncSidebar() {
   const sidebar = root.querySelector('aside a[href="#/collections/posts"]')?.closest('aside');
@@ -33,18 +48,27 @@ function syncSidebar() {
 new MutationObserver(syncSidebar).observe(root, { childList: true, subtree: true });
 syncSidebar();
 
-function addRow(record) {
+function addRow(record, data) {
   const row = rows.insertRow();
   const page = names[record.path] ?? record.path.replace(/^\/posts\/(.+)\/$/, '$1');
   const source = record.source === location.hostname ? '站内跳转' : record.source || '直接或未知';
   const country = record.country && record.country !== 'XX' ? regions.of(record.country) : '未知';
+  const place = visitLocation(record, data);
   const values = [clock.format(record.visited_at * 1000), page, source,
-    record.ip || '未记录', country, record.city || '未知', record.device];
+    record.ip || '未记录', country, place.region || '未知', place.city || '未知', record.device];
   values.forEach((value, index) => {
     const cell = row.insertCell();
     cell.dataset.label = columns[index];
     cell.textContent = value;
     if (index === 1) cell.title = record.path;
+    if ((index === 5 && place.inferredRegion) || (index === 6 && place.inferredCity)) {
+      cell.appendChild(document.createElement('small')).textContent = '补充';
+    }
+    if (index === 6 && place.alternative) {
+      const note = cell.appendChild(document.createElement('small'));
+      note.className = 'alternative';
+      note.textContent = '离线库参考：' + place.alternative;
+    }
   });
 }
 
@@ -88,7 +112,9 @@ async function load(append = false) {
     for (const button of periods) {
       button.querySelector('strong').textContent = data.summary[button.dataset.count].toLocaleString('zh-CN');
     }
-    data.records.forEach(addRow);
+    const index = data.records.some(r => r.country === 'CN') ? await chinaIndex() : null;
+    if (signal.aborted) return;
+    data.records.forEach(record => addRow(record, index));
     next = data.next;
     visitStatus.textContent = rows.rows.length ? '' : '这段时间还没有访问记录。';
   } catch {

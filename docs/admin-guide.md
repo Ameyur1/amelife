@@ -15,8 +15,10 @@ Decap 支持原生 Markdown 编辑、预览、媒体库、GitHub 内容提交，
 登录后，在文章列表左侧的集合栏点击 **访问记录**。选择「今天」「近 7 天」或「近 30 天」即可筛选明细，时间范围按北京时间的自然日计算，包含当天。每页 30 条，最新记录在前。点「刷新」查看新记录。
 
 - 数字是页面浏览次数，重复打开或刷新会累加。统计从功能上线时开始，无法补录过去的浏览。后台、404、预览部署、未运行 JavaScript 的浏览器和启用 DNT 或 GPC 的访问不计入。浏览器拦截、网络失败或模拟上报都会影响计数。
-- 记录服务器时间、公开页面路径、来源域名、访客完整 IP、国家或地区、城市和设备类别。IP 取自 Cloudflare 的 `CF-Connecting-IP`，城市取自 `request.cf.city`，可能反映代理或运营商的出口位置。缺失字段和旧记录不会回填。每次写入或查询时清理超过 30 天的记录。分享截图前请遮住 IP。
-- 已有旧版访问表且缺少 `ip` 和 `city` 两列时，在部署新版接口前执行一次 `server/migrations/001-visit-location.sql`。新库直接使用 `server/visits.sql`。
+- 记录服务器时间、公开页面路径、来源域名、访客完整 IP、国家或地区、省份或州、城市和设备类别。Cloudflare 提供 `CF-Connecting-IP` 以及 `request.cf` 中的 `region`、`regionCode` 和 `city`。位置可能是代理或运营商出口。每次写入或查询时清理超过 30 天的记录。分享截图前请遮住 IP。
+- 中国大陆的访问会在管理员浏览器中用离线 IP 库补充缺失的省市。旧记录有 IP 时也可匹配，不改写原始记录。标有「补充」的估算值来自离线库，两者不一致时单独列出「离线库参考」。数据可能滞后。离线库加载失败时仍可查看原始记录。
+- 新库直接使用 `server/visits.sql`。旧库升级前先核对列名。缺少 `ip` 和 `city` 两列时执行一次 `server/migrations/001-visit-location.sql`，缺少 `region` 时执行一次 `server/migrations/002-visit-region.sql`，再部署。
+- 静态索引来自 [ip2region](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data)（MIT，见 `public/admin/geo-cn-license.txt`）。重建时将该版本的 `ipv4_source.txt`、`ipv6_source.txt` 放在独立目录，在该目录安装 `pinyin-pro@3.27.0`，然后从仓库根目录运行 `node scripts/build-visit-geo.mjs <独立目录>` 和 `node --test tests/visit-geo.test.mjs`。网站构建无需下载原始数据。
 - 同域 POST `/api/visits` 用于上报。GET 每次向 GitHub 核对登录账号、允许名单、仓库 ID 与写权限，响应禁止缓存。数据不写入公开仓库。
 - 重新部署到新环境时，在 Cloudflare D1 创建专用库（当前为 `amelife-visits`），在其 Console 执行 `server/visits.sql`，然后在 Pages 项目 Settings → Production → Bindings 添加 D1 绑定 `VISITS_DB`，再部署。未绑定或表缺失时不影响浏览或编辑文章。
 - 可用 Node.js 24 执行 `node --test tests/visits.test.mjs`，使用内存 SQLite 测试，无需生产凭据。

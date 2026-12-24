@@ -4,7 +4,7 @@ import { siteConfig } from '../config';
 <footer class="site-footer"><div class="shell footer-grid"><div class="footer-signal" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div><strong>{siteConfig.siteName}</strong><p>{siteConfig.footer}</p></div><div class="socials">{siteConfig.socialLinks.map((link, index) => <a href={link.href}><span>{String(index + 1).padStart(2, '0')}</span>{link.label}</a>)}</div><small>© {new Date().getFullYear()} {siteConfig.siteName} / ASTRO SYSTEM / ALL DATA SYNCED</small>
   <details class="visit-notice">
     <summary>访问统计与隐私</summary>
-    <p>为了解网站使用情况，本站记录访问时间、页面、来源域名、设备类型、IP 地址以及由 IP 估算的国家或地区和城市。记录仅供管理员查看，每次统计或查询时清理超过 30 天的数据。启用浏览器的“请勿跟踪”（DNT）或全球隐私控制（GPC）可跳过统计。</p>
+    <p>为了解网站使用情况，本站记录访问时间、页面、来源域名、设备类型、IP 地址以及由 IP 估算的国家或地区、省份和城市。记录仅供管理员查看，每次统计或查询时清理超过 30 天的数据。启用浏览器的“请勿跟踪”（DNT）或全球隐私控制（GPC）可跳过统计。</p>
   </details>
 </div></footer>
 <style>

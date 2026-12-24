@@ -41,12 +41,15 @@ async function record(request, db, now) {
   }
   // Only use Cloudflare's connection metadata, never client JSON or X-Forwarded-For.
   const country = request.cf?.country;
+  const code = request.cf?.regionCode?.trim();
+  const name = request.cf?.region?.trim();
+  const region = (country === 'CN' ? code || name : name || code) || null;
   const city = request.cf?.city?.trim() || null;
   const address = h.get('CF-Connecting-IP');
   const ip = address && /^[0-9a-f:.]{2,45}$/i.test(address) ? address : null;
   await db.batch([
-    db.prepare('INSERT INTO visits (visited_at, path, source, country, device, ip, city) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(now, path, source, /^[A-Z]{2}$/.test(country) ? country : '', deviceType(h.get('User-Agent') || ''), ip, city),
+    db.prepare('INSERT INTO visits (visited_at, path, source, country, device, ip, region, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(now, path, source, /^[A-Z]{2}$/.test(country) ? country : '', deviceType(h.get('User-Agent') || ''), ip, region, city),
     db.prepare('DELETE FROM visits WHERE visited_at < ?').bind(now - 30 * DAY),
   ]);
   return new Response(null, { status: 204, headers });
@@ -73,7 +76,7 @@ async function list(request, env, params, now, fetcher) {
     db.prepare('DELETE FROM visits WHERE visited_at < ?').bind(now - 30 * DAY),
     db.prepare('SELECT count(*) AS month, count(CASE WHEN visited_at >= ? THEN 1 END) AS week, count(CASE WHEN visited_at >= ? THEN 1 END) AS today FROM visits WHERE visited_at >= ?')
       .bind(week, today, month),
-    db.prepare('SELECT id, visited_at, path, source, country, device, ip, city FROM visits WHERE visited_at >= ? AND id < ? ORDER BY id DESC LIMIT ?')
+    db.prepare('SELECT id, visited_at, path, source, country, device, ip, region, city FROM visits WHERE visited_at >= ? AND id < ? ORDER BY id DESC LIMIT ?')
       .bind(today - (days - 1) * DAY, before, LIMIT + 1),
   ]);
   const records = page.results.slice(0, LIMIT);
