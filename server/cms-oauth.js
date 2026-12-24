@@ -1,5 +1,5 @@
 // Pages Functions only. Never import this module into client code.
-const ORIGIN = 'https://amelife.pages.dev';
+export const ORIGIN = 'https://amelife.pages.dev';
 const REPO = 'Ameyur1/amelife';
 const COOKIE = '__Host-amelife-oauth';
 const TTL = 600;
@@ -88,8 +88,20 @@ async function github(path, token, fetcher) {
       'User-Agent': 'Amelife-CMS', 'X-GitHub-Api-Version': '2022-11-28' },
     signal: AbortSignal.timeout(15000),
   });
+  if (response.status === 401) return null;
   if (!response.ok) throw new Error('github_access_denied');
   return response.json();
+}
+
+// Apply the same GitHub identity and repository checks at login and on private reads.
+export async function cmsAccessError(token, env, fetcher) {
+  const user = await github('/user', token, fetcher);
+  if (!user) return '登录已过期，请重新登录。';
+  const allowed = (env.CMS_ALLOWED_USERS || 'Ameyur1').split(',').map(login => login.trim().toLowerCase()).filter(Boolean);
+  if (!allowed.includes(String(user.login).toLowerCase())) return '此 GitHub 账号不在后台允许名单中。';
+  const repo = await github(`/repos/${REPO}`, token, fetcher);
+  if (!repo || String(repo.id) !== env.GITHUB_REPOSITORY_ID || repo.permissions?.push !== true) return '此账号或 GitHub App 没有目标仓库的写入权限。';
+  return null;
 }
 
 // Decap's documented popup protocol, restricted to our exact opener and origin.
@@ -147,11 +159,8 @@ export async function handleCallback(request, env, fetcher = fetch) {
     if (data.error || !data.access_token?.startsWith('ghu_') || !Number.isFinite(data.expires_in) || data.expires_in <= 0 || data.expires_in > 28800) {
       return failure(403, '需要 GitHub App 的短期用户令牌。请检查是否误建为 OAuth App，或关闭了令牌过期。');
     }
-    const user = await github('/user', data.access_token, fetcher);
-    const allowed = (env.CMS_ALLOWED_USERS || 'Ameyur1').split(',').map(login => login.trim().toLowerCase()).filter(Boolean);
-    if (!allowed.includes(String(user.login).toLowerCase())) return failure(403, '此 GitHub 账号不在后台允许名单中。');
-    const repo = await github(`/repos/${REPO}`, data.access_token, fetcher);
-    if (String(repo.id) !== env.GITHUB_REPOSITORY_ID || repo.permissions?.push !== true) return failure(403, '此账号或 GitHub App 没有目标仓库的写入权限。');
+    const denied = await cmsAccessError(data.access_token, env, fetcher);
+    if (denied) return failure(403, denied);
     // Deliberately discard refresh_token. Browser receives only an expiring token.
     return success(data.access_token, data.expires_in);
   } catch {

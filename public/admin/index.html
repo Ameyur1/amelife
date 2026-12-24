@@ -15,11 +15,38 @@
     <script defer src="/admin/editor.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js" integrity="sha384-ZeqCzuWczURac3RacSufGD7oSbzeaX7xxnnOr3PTcYTLx4Av0qBj0kBq7AeCtHLA" crossorigin="anonymous"></script>
     <script type="module" src="/admin/import-md.js"></script>
+    <script type="module" src="/admin/visits.js"></script>
   </head>
   <body>
     <noscript>文章管理需要启用 JavaScript。<a href="/">返回博客</a></noscript>
     <div id="admin-status" role="status">正在加载文章管理… 若长时间没有变化，请检查浏览器能否访问 cdn.jsdelivr.net。</div>
     <div id="nc-root"></div>
+    <button id="visits-open" type="button" hidden aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+        <path d="M1 10h4v7H1zM7 5h4v12H7zM13 1h4v16h-4z"/>
+      </svg>访问记录
+    </button>
+    <dialog id="visits" aria-labelledby="visits-title">
+      <header>
+        <h2 id="visits-title">访问记录</h2>
+        <button id="visits-refresh" type="button">刷新</button>
+        <button id="visits-close" type="button" aria-label="关闭" autofocus>×</button>
+      </header>
+      <p>按北京时间统计页面浏览次数，每次打开或刷新计一次。</p>
+      <div class="visit-periods" role="group" aria-label="查看时间范围">
+        <button type="button" data-days="1" data-count="today">今天<strong>—</strong></button>
+        <button type="button" data-days="7" data-count="week">近 7 天<strong>—</strong></button>
+        <button type="button" data-days="30" data-count="month">近 30 天<strong>—</strong></button>
+      </div>
+      <div class="visit-list">
+        <table aria-label="页面访问明细">
+          <thead><tr><th>访问时间</th><th>访问页面</th><th>来源</th><th>国家或地区</th><th>设备</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p role="status"></p>
+        <button id="visits-more" type="button" hidden>加载更多</button>
+      </div>
+    </dialog>
     <aside id="md-import" hidden aria-label="导入 Markdown 文件">
       <button type="button" id="md-choose">拖入 .md 文件，或点击选择</button>
       <input type="file" accept=".md" id="md-file" hidden />

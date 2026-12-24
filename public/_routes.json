@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/cms/*", "/api/github/*"],
+  "include": ["/api/cms/*", "/api/github/*", "/api/visits"],
   "exclude": []
 }

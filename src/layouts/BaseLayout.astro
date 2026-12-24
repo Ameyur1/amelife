@@ -25,6 +25,25 @@ const socialImage = image ? new URL(image, siteConfig.siteUrl) : undefined;
     <meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
     {socialImage && <meta property="og:image" content={socialImage} />}
     <title>{fullTitle}</title>
+    <script>
+      // Only count visible, public pages. Never send URL parameters or the full referrer.
+      function recordVisit() {
+        if (document.visibilityState !== 'visible') return;
+        document.removeEventListener('visibilitychange', recordVisit);
+        const source = document.referrer ? new URL(document.referrer).hostname : '';
+        void fetch('/api/visits', {
+          method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: location.pathname, source }),
+        }).catch(() => {});
+      }
+      if (location.origin === 'https://amelife.pages.dev' && navigator.doNotTrack !== '1'
+        && !('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)
+        && !document.querySelector('.not-found')) {
+        document.addEventListener('visibilitychange', recordVisit);
+        recordVisit();
+      }
+    </script>
     <script is:inline>
       (() => { const saved = localStorage.getItem('amelife-theme'); document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'dark'; })();
     </script>

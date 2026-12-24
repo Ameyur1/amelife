@@ -6,9 +6,19 @@
 
 经检查，本项目使用 Astro 7.3.5 静态输出、TypeScript、Markdown/MDX 内容集合。文章目录为 `src/content/blog/`，字段约束在 `src/content.config.ts`，公开文章通过 `src/utils/posts.ts` 的 `sortPosts()` 统一过滤草稿。文章、列表、分类、标签、搜索和 RSS 均使用此过滤。文章 URL 来自 Astro 生成的文件 ID，不从标题字段重新命名。
 
-后台采用 Decap CMS 3.17.1 + GitHub backend。它直接读写 `Ameyur1/amelife` 的 `main` 分支，复用当前 Cloudflare Pages Git 集成。没有数据库、内容迁移或常驻服务器。CMS 页面静态托管；`/api/cms/auth`、`/api/cms/callback` 和限定仓库路径的 `/api/github/*` 使用 Pages Functions。最后一个端点把 Decap 的 GitHub 内容与媒体请求从同域转发到 GitHub API，避免浏览器直连 GitHub 时图片上传失败。它只接受 GitHub App 的短期 `ghu_` 令牌，只允许访问当前账号信息及 `Ameyur1/amelife`，不保存令牌。`public/_routes.json` 保证普通博客页面继续走静态资源，不消耗 Functions 请求。
+后台采用 Decap CMS 3.17.1 + GitHub backend。它直接读写 `Ameyur1/amelife` 的 `main` 分支，复用当前 Cloudflare Pages Git 集成。文章保存在 Git，访问记录单独存放在 Cloudflare D1。CMS 页面静态托管；`/api/cms/auth`、`/api/cms/callback` 和限定仓库路径的 `/api/github/*` 使用 Pages Functions。最后一个端点把 Decap 的 GitHub 内容与媒体请求从同域转发到 GitHub API，避免浏览器直连 GitHub 时图片上传失败。它只接受 GitHub App 的短期 `ghu_` 令牌，只允许访问当前账号信息及 `Ameyur1/amelife`，不保存令牌。`public/_routes.json` 让博客 HTML 和资源继续静态托管。每次符合条件的页面浏览会额外请求一次统计接口。
 
 Decap 支持原生 Markdown 编辑、预览、媒体库、GitHub 内容提交，适合这个仓库。Sveltia CMS 也支持类似工作流，但本次选择 Decap 的现成字段和媒体编辑能力，避免自行实现 GitHub 编辑器。
+
+## 访问记录
+
+登录后，在文章列表左侧的集合栏点击 **访问记录**。选择「今天」「近 7 天」或「近 30 天」即可筛选明细，时间范围按北京时间的自然日计算，包含当天。每页 30 条，最新记录在前。点「刷新」查看新记录。
+
+- 数字是页面浏览次数，重复打开或刷新会累加。统计从功能上线时开始，无法补录过去的浏览。后台、404、预览部署、未运行 JavaScript 的浏览器和启用 DNT 或 GPC 的访问不计入。浏览器拦截、网络失败或模拟上报都会影响计数。
+- 仅记录服务器时间、公开页面路径、来源域名、国家或地区和设备类别。访问表不保存 IP、访客标识、完整 User-Agent、查询参数或 URL 片段。来源缺失时显示「直接或未知」。每次写入或查询时清理超过 30 天的记录。
+- 同域 POST `/api/visits` 用于上报。GET 每次向 GitHub 核对登录账号、允许名单、仓库 ID 与写权限，响应禁止缓存。数据不写入公开仓库。
+- 重新部署到新环境时，在 Cloudflare D1 创建专用库（当前为 `amelife-visits`），在其 Console 执行 `server/visits.sql`，然后在 Pages 项目 Settings → Production → Bindings 添加 D1 绑定 `VISITS_DB`，再部署。未绑定或表缺失时不影响浏览或编辑文章。
+- 可用 Node.js 24 执行 `node --test tests/visits.test.mjs`，使用内存 SQLite 测试，无需生产凭据。
 
 ## 一次性配置：GitHub
 
@@ -68,7 +78,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 3. 保持既有设置：Production branch=`main`，Build command=`npm run build`，Build output directory=`dist`，Root directory 为该项目根目录。
 4. 提交本次新增文件并推送后等待最新生产部署 **Success**。根目录 `functions/` 会由 Pages Git 集成编译；`astro build` 只构建静态部分，这是正常的。无需 Astro 服务端适配器。
-5. Secrets 变更后需要新建或重试生产部署才会应用。确认部署的 Functions 信息能看到 `/api/cms/auth`、`/api/cms/callback` 与 `/api/github/*`。
+5. Secrets 变更后需要新建或重试生产部署才会应用。确认部署的 Functions 信息能看到 `/api/cms/auth`、`/api/cms/callback`、`/api/github/*` 和 `/api/visits`。
 6. 打开正式网址 `/admin/`，点击 GitHub 登录；完成授权后弹窗返回后台。
 
 没有完成密钥配置时，认证端点返回 503 提示，默认拒绝登录。预览部署域名与 localhost 不允许使用生产 OAuth。不要给 Preview 环境复制生产密钥；只从正式网址管理文章。
