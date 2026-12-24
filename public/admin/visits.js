@@ -4,7 +4,7 @@ const dialog = document.querySelector('#visits');
 const periods = dialog.querySelectorAll('[data-days]');
 const rows = dialog.querySelector('tbody');
 const columns = Array.from(dialog.querySelectorAll('th'), th => th.textContent);
-const status = dialog.querySelector('[role=status]');
+const visitStatus = dialog.querySelector('[role=status]');
 const more = dialog.querySelector('#visits-more');
 const clock = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit',
@@ -64,12 +64,12 @@ async function load(append = false) {
   }
   for (const button of periods) button.setAttribute('aria-pressed', String(button.dataset.days === days));
   more.hidden = true;
-  status.textContent = '正在读取访问记录…';
+  visitStatus.textContent = '正在读取访问记录…';
   try {
     const user = JSON.parse(localStorage.getItem('decap-cms-user') || 'null');
     if (user?.backendName !== 'github' || !user.token) {
       clearRecords();
-      status.textContent = '请重新登录文章管理。';
+      visitStatus.textContent = '请重新登录文章管理。';
       return;
     }
     const params = new URLSearchParams({ days });
@@ -81,7 +81,7 @@ async function load(append = false) {
     if (signal.aborted) return;
     if (!response.ok) {
       if ([401, 403].includes(response.status)) clearRecords();
-      status.textContent = data.message || '读取失败，请稍后刷新。';
+      visitStatus.textContent = data.message || '读取失败，请稍后刷新。';
       return;
     }
     for (const button of periods) {
@@ -89,9 +89,9 @@ async function load(append = false) {
     }
     data.records.forEach(addRow);
     next = data.next;
-    status.textContent = rows.rows.length ? '' : '这段时间还没有访问记录。';
+    visitStatus.textContent = rows.rows.length ? '' : '这段时间还没有访问记录。';
   } catch {
-    if (!signal.aborted) status.textContent = '无法读取访问记录，请检查网络后刷新。';
+    if (!signal.aborted) visitStatus.textContent = '无法读取访问记录，请检查网络后刷新。';
   } finally {
     if (!signal.aborted) more.hidden = !next;
   }
