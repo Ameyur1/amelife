@@ -32,7 +32,7 @@
         <button id="visits-refresh" type="button">刷新</button>
         <button id="visits-close" type="button" aria-label="关闭" autofocus>×</button>
       </header>
-      <p>按北京时间统计页面浏览次数，每次打开或刷新计一次。</p>
+      <p>按北京时间统计浏览次数。城市根据 IP 估算，使用代理或移动网络时可能有偏差。</p>
       <div class="visit-periods" role="group" aria-label="查看时间范围">
         <button type="button" data-days="1" data-count="today">今天<strong>—</strong></button>
         <button type="button" data-days="7" data-count="week">近 7 天<strong>—</strong></button>
@@ -40,7 +40,7 @@
       </div>
       <div class="visit-list">
         <table aria-label="页面访问明细">
-          <thead><tr><th>访问时间</th><th>访问页面</th><th>来源</th><th>国家或地区</th><th>设备</th></tr></thead>
+          <thead><tr><th>访问时间</th><th>访问页面</th><th>来源</th><th>访客 IP</th><th>国家或地区</th><th>城市</th><th>设备</th></tr></thead>
           <tbody></tbody>
         </table>
         <p role="status"></p>

@@ -15,7 +15,8 @@ Decap 支持原生 Markdown 编辑、预览、媒体库、GitHub 内容提交，
 登录后，在文章列表左侧的集合栏点击 **访问记录**。选择「今天」「近 7 天」或「近 30 天」即可筛选明细，时间范围按北京时间的自然日计算，包含当天。每页 30 条，最新记录在前。点「刷新」查看新记录。
 
 - 数字是页面浏览次数，重复打开或刷新会累加。统计从功能上线时开始，无法补录过去的浏览。后台、404、预览部署、未运行 JavaScript 的浏览器和启用 DNT 或 GPC 的访问不计入。浏览器拦截、网络失败或模拟上报都会影响计数。
-- 仅记录服务器时间、公开页面路径、来源域名、国家或地区和设备类别。访问表不保存 IP、访客标识、完整 User-Agent、查询参数或 URL 片段。来源缺失时显示「直接或未知」。每次写入或查询时清理超过 30 天的记录。
+- 记录服务器时间、公开页面路径、来源域名、访客完整 IP、国家或地区、城市和设备类别。IP 取自 Cloudflare 的 `CF-Connecting-IP`，城市取自 `request.cf.city`，可能反映代理或运营商的出口位置。缺失字段和旧记录不会回填。每次写入或查询时清理超过 30 天的记录。分享截图前请遮住 IP。
+- 已有旧版访问表且缺少 `ip` 和 `city` 两列时，在部署新版接口前执行一次 `server/migrations/001-visit-location.sql`。新库直接使用 `server/visits.sql`。
 - 同域 POST `/api/visits` 用于上报。GET 每次向 GitHub 核对登录账号、允许名单、仓库 ID 与写权限，响应禁止缓存。数据不写入公开仓库。
 - 重新部署到新环境时，在 Cloudflare D1 创建专用库（当前为 `amelife-visits`），在其 Console 执行 `server/visits.sql`，然后在 Pages 项目 Settings → Production → Bindings 添加 D1 绑定 `VISITS_DB`，再部署。未绑定或表缺失时不影响浏览或编辑文章。
 - 可用 Node.js 24 执行 `node --test tests/visits.test.mjs`，使用内存 SQLite 测试，无需生产凭据。

@@ -38,7 +38,8 @@ function addRow(record) {
   const page = names[record.path] ?? record.path.replace(/^\/posts\/(.+)\/$/, '$1');
   const source = record.source === location.hostname ? '站内跳转' : record.source || '直接或未知';
   const country = record.country && record.country !== 'XX' ? regions.of(record.country) : '未知';
-  const values = [clock.format(record.visited_at * 1000), page, source, country, record.device];
+  const values = [clock.format(record.visited_at * 1000), page, source,
+    record.ip || '未记录', country, record.city || '未知', record.device];
   values.forEach((value, index) => {
     const cell = row.insertCell();
     cell.dataset.label = columns[index];

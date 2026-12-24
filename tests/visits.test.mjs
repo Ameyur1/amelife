@@ -34,7 +34,7 @@ function post(path, source = '', headers = {}) {
     Origin: origin, 'Content-Type': 'application/json', 'Content-Length': String(Buffer.byteLength(body)),
     'User-Agent': 'Android Mobile', 'CF-Connecting-IP': '192.0.2.1', ...headers,
   } });
-  request.cf = { country: 'CN' };
+  request.cf = { country: 'CN', city: 'Beijing' };
   return request;
 }
 const read = (env, query = '', fetcher = github()) =>
@@ -71,7 +71,7 @@ test('public endpoint rejects foreign, private and malformed paths and skips pri
   assert.equal(env.db.prepare('SELECT count(*) n FROM visits').get().n, 0);
 });
 
-test('stores only coarse metadata, uses Beijing calendar days and purges expired rows', async t => {
+test('stores edge IP and city, uses Beijing calendar days and purges expired rows', async t => {
   const env = database(t);
   for (const age of [31 * day, 7 * day, 120, 0]) {
     const request = post('/posts/%E6%B5%8B%E8%AF%95/', age ? '192.0.2.1' : 'www.example.org');
@@ -81,10 +81,33 @@ test('stores only coarse metadata, uses Beijing calendar days and purges expired
   assert.equal(env.db.prepare('SELECT count(*) n FROM visits').get().n, 3);
   const { records, summary } = await (await read(env)).json();
   assert.deepEqual(summary, { today: 1, week: 2, month: 3 });
-  assert.deepEqual(records[0], { id: 4, path: '/posts/测试/', source: 'www.example.org', device: '手机', country: 'CN', visited_at: now });
+  assert.deepEqual(records[0], { id: 4, path: '/posts/测试/', source: 'www.example.org', device: '手机', country: 'CN', ip: '192.0.2.1', city: 'Beijing', visited_at: now });
   assert.equal(records[1].source, '');
   assert.equal((await (await read(env, '?days=1')).json()).records.length, 1);
   assert.equal((await (await read(env, '?days=7')).json()).records.length, 2);
+});
+
+test('migration keeps existing history and accepts IPv6 without trusting client-supplied location', async t => {
+  const env = database(t);
+  env.db.exec('ALTER TABLE visits DROP COLUMN ip; ALTER TABLE visits DROP COLUMN city;');
+  env.db.prepare("INSERT INTO visits (visited_at, path, source, country, device) VALUES (?, '/', '', 'JP', '电脑')").run(now);
+  env.db.exec(readFileSync('server/migrations/001-visit-location.sql', 'utf8'));
+  const body = JSON.stringify({ path: '/', ip: '192.0.2.99', city: 'spoof' });
+  const headers = post('/', '', { 'X-Forwarded-For': '192.0.2.98', 'CF-Connecting-IP': '2001:db8::1' }).headers;
+  headers.set('Content-Length', String(body.length));
+  const request = new Request(url, { method: 'POST', headers, body });
+  request.cf = { country: 'JP', city: null };
+  const response = await handleVisits(request, env, github(), now);
+  assert.equal(response.status, 204);
+  assert.equal(await response.text(), '');
+  headers.delete('CF-Connecting-IP');
+  await handleVisits(new Request(url, { method: 'POST', headers, body }), env, github(), now);
+  const { records } = await (await read(env)).json();
+  assert.deepEqual(records.map(r => [r.ip, r.city]), [[null, null], ['2001:db8::1', null], [null, null]]);
+  assert.equal(records[2].country, 'JP');
+  const denied = await read(env, '', github('other'));
+  assert.equal(denied.status, 403);
+  assert.doesNotMatch(await denied.text(), /2001:db8|records/);
 });
 
 test('cursor remains stable when a new visit arrives during pagination', async t => {
