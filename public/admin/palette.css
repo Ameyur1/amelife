@@ -1,0 +1,37 @@
+/* Amelife palette shared by the administration page and the preview iframe. */
+:root {
+  color-scheme: light;
+  --bg: #eef1f2;
+  --surface: #fbfcfc;
+  --surface-2: #e3e8ea;
+  --soft: #dde4e7;
+  --text: #10171c;
+  --muted: #536169;
+  --line: #b9c3c8;
+  --accent: #ff4f72;
+  --accent-strong: #c21f42;
+  --accent-2: #30d7e5;
+  --cyan-ink: #087684;
+  --nav: rgb(243 246 247 / 95%);
+  --shade: rgb(18 28 34 / 9%);
+  --ui: Inter, 'Segoe UI', 'Noto Sans SC', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+  --cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  --slant: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090d10;
+  --surface: #12191e;
+  --surface-2: #1b252b;
+  --soft: #161e23;
+  --text: #f2f5f5;
+  --muted: #a3b1b8;
+  --line: #344148;
+  --accent: #ff5579;
+  --accent-strong: #ff829c;
+  --accent-2: #52deeb;
+  --cyan-ink: #52deeb;
+  --nav: rgb(9 13 16 / 95%);
+  --shade: rgb(0 0 0 / 25%);
+}
