@@ -1,12 +1,10 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import MusicPlayer from '../components/MusicPlayer.astro';
 import InterfaceEffects from '../components/InterfaceEffects.astro';
 import { siteConfig } from '../config';
 import '../styles/global.css';
 import '../styles/post-cards.css';
-import '../styles/music-player.css';
 import '../styles/article-performance.css';
 interface Props { title?: string; description?: string; image?: string; article?: boolean }
 const { title, description = siteConfig.description, image, article = false } = Astro.props;
@@ -58,5 +56,5 @@ const socialImage = image ? new URL(image, siteConfig.siteUrl) : undefined;
       })();
     </script>
   </head>
-  <body><a class="skip-link" href="#content">跳到正文</a><Header /><main id="content"><slot /></main><Footer /><MusicPlayer /><InterfaceEffects /></body>
+  <body><a class="skip-link" href="#content">跳到正文</a><Header /><main id="content"><slot /></main><Footer /><InterfaceEffects /></body>
 </html>

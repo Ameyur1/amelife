@@ -107,7 +107,7 @@ public/images/
 ├── backgrounds/   # 首页背景
 ├── categories/    # 分类默认封面
 ├── chapters/      # 首页板块图片
-├── music/         # 播放器专辑封面
+├── christmas/     # 圣诞装饰
 ├── posts/         # 文章封面与正文图片
 └── projects/      # 项目图片
 ```
