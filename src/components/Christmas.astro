@@ -1,0 +1,153 @@
+<div class="christmas">
+  <div class="festoon" aria-hidden="true"></div>
+  <div class="greeting" lang="en">Merry Christmas</div>
+  <div class="snow" aria-hidden="true"></div>
+  <button class="snow-toggle" type="button" aria-label="飘雪效果" aria-pressed="false" hidden>
+    <svg width="16" height="16" viewBox="-10 -10 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
+      {[0, 60, 120, 180, 240, 300].map(angle => <path d="M0 0V-9 M-2.7 -7L0 -4.5L2.7 -7" transform={`rotate(${angle})`}/>)}
+    </svg>
+    飘雪
+  </button>
+</div>
+
+<script>
+  const christmas = document.querySelector<HTMLElement>('.christmas');
+  if (document.documentElement.hasAttribute('data-christmas') && christmas) {
+    const snow = christmas.querySelector<HTMLElement>('.snow')!;
+    const toggle = christmas.querySelector<HTMLButtonElement>('.snow-toggle')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const key = 'amelife-snow';
+    let enabled = true;
+    try { enabled = localStorage.getItem(key) !== 'off'; } catch { /* Session only. */ }
+
+    function render() {
+      toggle.hidden = reduced.matches;
+      toggle.setAttribute('aria-pressed', String(enabled && !reduced.matches));
+      if (!enabled || reduced.matches) {
+        snow.replaceChildren();
+        return;
+      }
+      // Negative delays start the flakes at different heights on the first frame.
+      const count = Math.min(84, Math.ceil(window.innerWidth / 18));
+      const flakes = Array.from({ length: count }, (_, i) => {
+        const flake = document.createElement('i');
+        const depth = Math.random();
+        flake.style.left = (100 * (i + Math.random()) / count) + '%';
+        flake.style.width = (1.5 + depth * 3.5) + 'px';
+        flake.style.opacity = String(.25 + depth * .6);
+        flake.style.animationDuration = (19 - depth * 11) + 's';
+        flake.style.animationDelay = -Math.random() * 20 + 's';
+        flake.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+        return flake;
+      });
+      snow.replaceChildren(...flakes);
+    }
+    toggle.addEventListener('click', () => {
+      enabled = !enabled;
+      render();
+      try { localStorage.setItem(key, enabled ? 'on' : 'off'); } catch { /* Session only. */ }
+    });
+    reduced.addEventListener('change', render);
+    render();
+  }
+</script>
+
+<style>
+  .christmas { display: none; }
+  :global([data-christmas]) .christmas { display: flex; align-items: center; margin-left: auto; }
+  :global([data-christmas] .chapter-screen) {
+    padding-top: 42px;
+    padding-bottom: 8px;
+  }
+  :global([data-christmas] .chapter-topbar > i) { display: none; }
+  .festoon, .snow {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+  }
+  .festoon {
+    background: url('/images/christmas/lights.svg') center top / 360px auto repeat-x;
+    height: 60px;
+  }
+  .festoon::before, .festoon::after {
+    content: '';
+    position: absolute;
+    width: clamp(76px, calc((100vw - 1220px) / 2), 132px);
+    top: 0;
+    left: 1.5vw;
+    aspect-ratio: 126 / 280;
+    background: url('/images/christmas/baubles.svg') center/contain no-repeat;
+    filter: drop-shadow(0 4px 10px #f5b44933);
+  }
+  .festoon::after { left: auto; right: 1.5vw; transform: scaleX(-1); }
+  .greeting {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffe5ab;
+    font: italic 700 28px/1.15 Georgia, 'Times New Roman', serif;
+    white-space: nowrap;
+    letter-spacing: .01em;
+    text-shadow: 0 2px 12px #ffa8434d;
+    pointer-events: none;
+  }
+  .greeting::before, .greeting::after {
+    content: '';
+    width: 1.86em;
+    aspect-ratio: 72 / 40;
+    background: url('/images/christmas/holly.svg') center/contain no-repeat;
+  }
+  .greeting::after { transform: scaleX(-1); }
+  .snow-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    color: #ececec;
+    border: 1px solid #ffffff44;
+    background: #08121999;
+    font: 650 12px/1.6 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .snow-toggle[hidden] { display: none; }
+  .snow-toggle[aria-pressed=true] { border-color: #7ee4eb88; color: #96f4f9; }
+  .snow-toggle:hover { background: #233139; }
+  .snow-toggle[aria-pressed=false] svg { opacity: .5; }
+  .snow { overflow: hidden; container-type: size; }
+  .snow :global(i) {
+    position: absolute;
+    top: -6px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f5fcff;
+    box-shadow: 0 0 5px #c7eeffba;
+    animation: snowfall linear infinite;
+  }
+  @keyframes snowfall {
+    0% { transform: translate(0,0); }
+    35% { transform: translate(var(--drift),35cqh); }
+    70% { transform: translate(0,70cqh); }
+    100% { transform: translate(var(--drift),calc(100cqh + 8px)); }
+  }
+  @media (max-width: 1400px) {
+    .festoon::before, .festoon::after { display: none; }
+  }
+  @media (max-width: 940px) {
+    :global([data-christmas] .chapter-topbar > span),
+    :global([data-christmas] .chapter-topbar > strong),
+    :global([data-christmas] .chapter-topbar::before) { display: none; }
+    :global([data-christmas]) .christmas { width: 100%; justify-content: space-between; }
+    .greeting { position: static; transform: none; font-size: clamp(17px,5vw,25px); gap: 4px; }
+    .snow-toggle { padding: 5px 8px; gap: 4px; }
+    .festoon { background-size: 286px auto; }
+  }
+  @media (max-width: 370px) {
+    .greeting::before { display: none; }
+  }
+</style>

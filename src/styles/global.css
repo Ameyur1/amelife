@@ -58,7 +58,7 @@
 @media(max-width:600px){.chapter-deck{gap:10px;padding-inline:18px}}
 
 /* preserve the whole portrait: collapsed is only a compressed, blurred version */
-.chapter-deck{justify-content:center}
+.chapter-deck{justify-content:safe center}
 .chapter-card{flex:0 0 clamp(92px,7vw,132px)}
 .chapter-card.is-selected{flex:0 0 clamp(343px,45.5vh,455px)}
 .chapter-art,.chapter-card.is-selected .chapter-art{background-image:none;background:#090d11;transform:skewX(7deg);filter:none}
@@ -72,6 +72,17 @@
 .chapter-card.is-selected{flex-basis:clamp(322px,42vh,420px)}
 .chapter-art,.chapter-card.is-selected .chapter-art,.chapter-card:not(.is-selected) .chapter-art{transform:none}
 @media(max-width:900px){.chapter-card.is-selected{flex-basis:min(66vw,370px)}.chapter-art,.chapter-card.is-selected .chapter-art,.chapter-card:not(.is-selected) .chapter-art{transform:none}}
+
+/* Keep the first slanted panel reachable and clear the fixed player on short screens. */
+.chapter-stats{bottom:91px}
+@media(max-width:900px){
+  .chapter-screen>.chapter-deck{width:100%;margin-inline:0;padding-inline:36px}
+  .chapter-play{right:50%;translate:50% 0}
+}
+@media(max-width:600px){
+  .chapter-deck{height:clamp(380px,calc(100svh - 240px),520px)}
+  .chapter-stats{bottom:84px}
+}
 
 /* keep article artwork clean */
 .track-cover-frame::after{display:none}

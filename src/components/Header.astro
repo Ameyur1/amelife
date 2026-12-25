@@ -12,6 +12,23 @@ const path = Astro.url.pathname;
     <button class="theme-button" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
   </div>
 </header>
+<style>
+  :global([data-christmas]) .brand { position: relative; }
+  :global([data-christmas]) .brand::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 39px;
+    height: 27px;
+    left: -10px;
+    top: -15px;
+    background: url('/images/christmas/hat.svg') center/contain no-repeat;
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    :global([data-christmas]) .brand::before { width: 35px; top: -14px; }
+  }
+</style>
 <script>
   const menu = document.querySelector<HTMLButtonElement>('.menu-button'); const nav = document.querySelector<HTMLElement>('#site-nav');
   menu?.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') === 'true'; menu.setAttribute('aria-expanded', String(!open)); nav?.classList.toggle('open', !open); });

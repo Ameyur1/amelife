@@ -45,7 +45,17 @@ const socialImage = image ? new URL(image, siteConfig.siteUrl) : undefined;
       }
     </script>
     <script is:inline>
-      (() => { const saved = localStorage.getItem('amelife-theme'); document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'dark'; })();
+      (() => {
+        const today = new Date();
+        const root = document.documentElement;
+        // Use the visitor's calendar so static pages need no seasonal rebuild.
+        if (today.getMonth() === 11 && today.getDate() >= 15) root.dataset.christmas = '';
+        try {
+          root.dataset.theme = localStorage.getItem('amelife-theme') === 'light' ? 'light' : 'dark';
+        } catch {
+          root.dataset.theme = 'dark';
+        }
+      })();
     </script>
   </head>
   <body><a class="skip-link" href="#content">跳到正文</a><Header /><main id="content"><slot /></main><Footer /><MusicPlayer /><InterfaceEffects /></body>

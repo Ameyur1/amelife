@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Christmas from '../components/Christmas.astro';
 import { siteConfig } from '../config';
 import { sortPosts } from '../utils/posts';
 
@@ -18,7 +19,10 @@ const chapters = [
 ---
 <BaseLayout>
   <section class="chapter-screen" style={bgStyle} aria-label="网站板块选择">
-    <div class="chapter-topbar shell"><span>AMELIFE / CHAPTER SELECT</span><strong>{new Date().getFullYear()}</strong><i>DATA ONLINE</i></div>
+    <div class="chapter-topbar shell">
+      <span>AMELIFE / CHAPTER SELECT</span><strong>{new Date().getFullYear()}</strong><i>DATA ONLINE</i>
+      <Christmas />
+    </div>
     <div class="chapter-deck" data-chapter-deck>
       {chapters.map((chapter, index) => (
         <a class:list={['chapter-card', index === 0 && 'is-selected']} href={chapter.href} data-chapter-card style={`--chapter-image:url('${chapter.image}')`} aria-label={`${chapter.label}：${chapter.detail}`}>
