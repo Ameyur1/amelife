@@ -7,14 +7,37 @@ const selected = posts[0];
 ---
 <BaseLayout title="文章" description="Amelife 的全部文章">
   <section class="track-screen shell" data-track-screen>
-    <header class="track-toolbar"><a href="/" aria-label="返回首页">←</a><div><small>ARTICLE SELECT</small><strong>文章数据库</strong></div><span>排序 / 最新</span><i>{String(posts.length).padStart(2, '0')} TRACKS</i></header>
+    <header class="track-toolbar">
+      <a href="/" aria-label="返回首页">←</a>
+      <div><small>ARTICLE SELECT</small><strong>文章数据库</strong></div>
+      <label class="track-sort" hidden>
+        <span aria-hidden="true">排序 /</span>
+        <select aria-label="文章排序" autocomplete="off">
+          <option value="newest">最新发布</option>
+          <option value="oldest">最早发布</option>
+          <option value="shortest">短文优先</option>
+          <option value="longest">长文优先</option>
+        </select>
+      </label>
+      <i>{String(posts.length).padStart(2, '0')} TRACKS</i>
+    </header>
     <div class="track-interface">
       <div class="track-list" role="navigation" aria-label="文章列表">
-        {posts.map((post, index) => (
-          <a href={`/posts/${post.id}/`} class:list={['track-row', index === 0 && 'is-selected']} data-track-row data-title={post.data.title} data-description={post.data.description} data-category={post.data.category} data-date={formatDate(post.data.date)} data-cover={getPostCover(post)} data-position={getPostCoverPosition(post)} data-reading={`${readingTime(post.body)} MIN`} data-tags={post.data.tags.slice(0, 3).map((tag) => `#${tag}`).join('  ')}>
-            <span class="track-index">{String(index + 1).padStart(2, '0')}</span><span class="track-row-copy"><strong>{post.data.title}</strong><small>{post.data.category} / {formatDate(post.data.date)}</small></span><span class="track-level">{readingTime(post.body)}</span>
-          </a>
-        ))}
+        {posts.map((post, index) => {
+          const minutes = readingTime(post.body);
+          return (
+            <a href={`/posts/${post.id}/`} class:list={['track-row', index === 0 && 'is-selected']}
+              data-track-row data-title={post.data.title} data-description={post.data.description}
+              data-category={post.data.category} data-date={formatDate(post.data.date)}
+              data-published={post.data.date.valueOf()} data-minutes={minutes}
+              data-cover={getPostCover(post)} data-position={getPostCoverPosition(post)}
+              data-tags={post.data.tags.slice(0, 3).map((tag) => `#${tag}`).join('  ')}>
+              <span class="track-index">{String(index + 1).padStart(2, '0')}</span>
+              <span class="track-row-copy"><strong>{post.data.title}</strong><small>{post.data.category} / {formatDate(post.data.date)}</small></span>
+              <span class="track-level">{minutes}</span>
+            </a>
+          );
+        })}
       </div>
       <article class="track-preview">
         <div class="track-cover-frame"><img loading="lazy" data-preview-cover src={getPostCover(selected)} alt="" style={`object-position:${getPostCoverPosition(selected)}`} /><span>AMELIFE RECORD</span></div>
@@ -26,8 +49,57 @@ const selected = posts[0];
   </section>
 </BaseLayout>
 <style>
+  .track-sort:not([hidden]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font: 650 .78rem/1.4 system-ui, sans-serif;
+    letter-spacing: .04em;
+  }
+  .track-sort span { position: absolute; left: 12px; pointer-events: none; }
+  .track-sort select {
+    appearance: none;
+    padding: 0 32px 0 59px;
+    min-height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .track-sort::after {
+    content: '';
+    position: absolute;
+    right: 13px;
+    width: 6px;
+    height: 6px;
+    transform: translateY(-2px) rotate(45deg);
+    border: solid var(--accent-strong);
+    border-width: 0 2px 2px 0;
+    pointer-events: none;
+  }
+  .track-sort select:hover { border-color: var(--accent-strong); }
+  .track-sort select:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+  @media (max-width: 600px) {
+    :global(body:has(.track-screen) .reading-rail i) { display: none; }
+    .track-toolbar { grid-template-columns: 44px 1fr auto auto; gap: 7px; }
+    .track-sort span { display: none; }
+    .track-sort select { min-height: 44px; padding-inline: 9px 26px; }
+    .track-sort::after { right: 10px; }
+    .track-toolbar i { padding: 7px 5px; white-space: nowrap; }
+  }
+  @media (max-width: 370px) {
+    .track-toolbar { grid-template-columns: 40px 1fr auto; grid-template-rows: 1fr 1fr; row-gap: 0; }
+    .track-toolbar > a, .track-sort { grid-row: 1 / 3; }
+    .track-sort { grid-column: 3; }
+    .track-toolbar > div { grid-area: 1 / 2; align-self: end; }
+    .track-toolbar small { display: none; }
+    .track-toolbar i { grid-area: 2 / 2; align-self: start; border: 0; padding: 3px 0; color: var(--muted); }
+  }
   @media (min-width: 901px) {
-    .track-list { max-height: max(440px, calc(100dvh - 220px)); overflow-y: auto; padding-right: 30px; }
+    .track-list { max-height: max(440px, calc(100dvh - 220px)); overflow: hidden auto; padding-right: 30px; }
   }
   @media (max-width: 900px) {
     .track-interface { display: block; min-height: 0; }
@@ -58,7 +130,9 @@ const selected = posts[0];
 
 <script>
   const desktop = matchMedia('(min-width: 901px)');
-  const rows = document.querySelectorAll<HTMLAnchorElement>('[data-track-row]');
+  const list = document.querySelector<HTMLElement>('.track-list')!;
+  const rows = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-track-row]'));
+  const sort = document.querySelector<HTMLSelectElement>('.track-sort select')!;
   const cover = document.querySelector<HTMLImageElement>('[data-preview-cover]')!;
   const title = document.querySelector<HTMLElement>('[data-preview-title]')!;
   const description = document.querySelector<HTMLElement>('[data-preview-description]')!;
@@ -69,7 +143,7 @@ const selected = posts[0];
   const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]')!;
 
   function select(row: HTMLAnchorElement) {
-    if (!desktop.matches || row.classList.contains('is-selected')) return;
+    if (row.classList.contains('is-selected')) return;
     rows.forEach(item => item.classList.toggle('is-selected', item === row));
     const data = row.dataset;
     cover.src = data.cover ?? '';
@@ -77,17 +151,47 @@ const selected = posts[0];
     title.textContent = data.title ?? '';
     description.textContent = data.description ?? '';
     category.textContent = [data.category, data.date].join(' / ');
-    reading.textContent = data.reading ?? '';
-    level.textContent = (data.reading ?? '0').replace(' MIN', '');
+    reading.textContent = `${data.minutes} MIN`;
+    level.textContent = data.minutes ?? '';
     tags.textContent = data.tags ?? '';
     link.href = row.href;
   }
 
+  function applyOrder() {
+    // Sort a copy so equal reading times always keep the original newest-first order.
+    const ordered = [...rows].sort((a, b) => {
+      switch (sort.value) {
+        case 'oldest': return Number(a.dataset.published) - Number(b.dataset.published);
+        case 'shortest': return Number(a.dataset.minutes) - Number(b.dataset.minutes);
+        case 'longest': return Number(b.dataset.minutes) - Number(a.dataset.minutes);
+        default: return 0;
+      }
+    });
+    ordered.forEach((row, index) => {
+      row.querySelector('.track-index')!.textContent = String(index + 1).padStart(2, '0');
+    });
+    list.replaceChildren(...ordered);
+    list.scrollTop = 0;
+    if (ordered.length) select(ordered[0]);
+  }
+
+  const sortKey = 'amelife-post-sort';
+  try {
+    const saved = localStorage.getItem(sortKey);
+    if (saved && Array.from(sort.options).some(option => option.value === saved)) sort.value = saved;
+  } catch { /* Sorting also works when storage is disabled. */ }
+  if (sort.value !== 'newest') applyOrder();
+  sort.addEventListener('change', () => {
+    applyOrder();
+    try { localStorage.setItem(sortKey, sort.value); } catch { /* Session only. */ }
+  });
+  sort.closest('label')!.hidden = false;
+
   rows.forEach(row => {
     row.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') select(row);
+      if (desktop.matches && event.pointerType === 'mouse') select(row);
     });
-    row.addEventListener('focus', () => select(row));
+    row.addEventListener('focus', () => { if (desktop.matches) select(row); });
     row.addEventListener('click', event => {
       // Only a plain desktop mouse click previews. Taps, Enter and modified clicks follow the link.
       if (!desktop.matches || event.detail !== 1 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
