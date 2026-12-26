@@ -4,22 +4,32 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getPostCover, getPostCoverPosition, readingTime, sortPosts } from '../../utils/posts';
 const posts = sortPosts(await getCollection('blog'));
 const selected = posts[0];
+const categories = ['学术', '杂谈', '日常'].filter(name => posts.some(post => post.data.category === name));
 ---
 <BaseLayout title="文章" description="Amelife 的全部文章">
   <section class="track-screen shell" data-track-screen>
     <header class="track-toolbar">
       <a href="/" aria-label="返回首页">←</a>
       <div><small>ARTICLE SELECT</small><strong>文章数据库</strong></div>
-      <label class="track-sort" hidden>
-        <span aria-hidden="true">排序 /</span>
-        <select aria-label="文章排序" autocomplete="off">
-          <option value="newest">最新发布</option>
-          <option value="oldest">最早发布</option>
-          <option value="shortest">短文优先</option>
-          <option value="longest">长文优先</option>
-        </select>
-      </label>
-      <i>{String(posts.length).padStart(2, '0')} TRACKS</i>
+      <fieldset class="track-controls" aria-label="文章筛选与排序" hidden>
+        <label>
+          <span aria-hidden="true">分类 /</span>
+          <select name="category" aria-label="文章分类" autocomplete="off">
+            <option value="">全部</option>
+            {categories.map(name => <option value={name}>{name}</option>)}
+          </select>
+        </label>
+        <label>
+          <span aria-hidden="true">排序 /</span>
+          <select name="sort" aria-label="文章排序" autocomplete="off">
+            <option value="newest">最新发布</option>
+            <option value="oldest">最早发布</option>
+            <option value="shortest">短文优先</option>
+            <option value="longest">长文优先</option>
+          </select>
+        </label>
+      </fieldset>
+      <i data-track-count aria-live="polite" aria-atomic="true">{String(posts.length).padStart(2, '0')} TRACKS</i>
     </header>
     <div class="track-interface">
       <div class="track-list" role="navigation" aria-label="文章列表">
@@ -49,7 +59,18 @@ const selected = posts[0];
   </section>
 </BaseLayout>
 <style>
-  .track-sort:not([hidden]) {
+  .track-controls {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+  }
+  .track-controls:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px;
+  }
+  .track-controls label {
     position: relative;
     display: flex;
     align-items: center;
@@ -57,8 +78,8 @@ const selected = posts[0];
     font: 650 .78rem/1.4 system-ui, sans-serif;
     letter-spacing: .04em;
   }
-  .track-sort span { position: absolute; left: 12px; pointer-events: none; }
-  .track-sort select {
+  .track-controls span { position: absolute; left: 12px; pointer-events: none; }
+  .track-controls select {
     appearance: none;
     padding: 0 32px 0 59px;
     min-height: 38px;
@@ -69,7 +90,7 @@ const selected = posts[0];
     font: inherit;
     cursor: pointer;
   }
-  .track-sort::after {
+  .track-controls label::after {
     content: '';
     position: absolute;
     right: 13px;
@@ -80,23 +101,24 @@ const selected = posts[0];
     border-width: 0 2px 2px 0;
     pointer-events: none;
   }
-  .track-sort select:hover { border-color: var(--accent-strong); }
-  .track-sort select:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
-  @media (max-width: 600px) {
+  .track-controls select:hover { border-color: var(--accent-strong); }
+  .track-controls select:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+  .track-toolbar i { grid-column: -2; white-space: nowrap; }
+  @media (max-width: 680px) {
     :global(body:has(.track-screen) .reading-rail i) { display: none; }
-    .track-toolbar { grid-template-columns: 44px 1fr auto auto; gap: 7px; }
-    .track-sort span { display: none; }
-    .track-sort select { min-height: 44px; padding-inline: 9px 26px; }
-    .track-sort::after { right: 10px; }
-    .track-toolbar i { padding: 7px 5px; white-space: nowrap; }
-  }
-  @media (max-width: 370px) {
-    .track-toolbar { grid-template-columns: 40px 1fr auto; grid-template-rows: 1fr 1fr; row-gap: 0; }
-    .track-toolbar > a, .track-sort { grid-row: 1 / 3; }
-    .track-sort { grid-column: 3; }
-    .track-toolbar > div { grid-area: 1 / 2; align-self: end; }
-    .track-toolbar small { display: none; }
-    .track-toolbar i { grid-area: 2 / 2; align-self: start; border: 0; padding: 3px 0; color: var(--muted); }
+    .track-toolbar {
+      grid-template-columns: 44px 1fr auto;
+      gap: 10px;
+      height: auto;
+      margin-bottom: 8px;
+      background-size: 100% 58px;
+      background-repeat: no-repeat;
+    }
+    .track-toolbar i { grid-row: 1; padding: 7px 10px; font-size: .62rem; }
+    .track-controls:not([hidden]) { grid-area: 2 / 1 / 3 / -1; grid-template-columns: 1fr 1.15fr; }
+    .track-controls select { width: 100%; min-height: 44px; padding-inline: 52px 24px; }
+    .track-controls span { left: 9px; }
+    .track-controls label::after { right: 10px; }
   }
   @media (min-width: 901px) {
     .track-list { max-height: max(440px, calc(100dvh - 220px)); overflow: hidden auto; padding-right: 30px; }
@@ -132,7 +154,10 @@ const selected = posts[0];
   const desktop = matchMedia('(min-width: 901px)');
   const list = document.querySelector<HTMLElement>('.track-list')!;
   const rows = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-track-row]'));
-  const sort = document.querySelector<HTMLSelectElement>('.track-sort select')!;
+  const controls = document.querySelector<HTMLFieldSetElement>('.track-controls')!;
+  const filter = controls.querySelector<HTMLSelectElement>('[name="category"]')!;
+  const sort = controls.querySelector<HTMLSelectElement>('[name="sort"]')!;
+  const count = document.querySelector<HTMLElement>('[data-track-count]')!;
   const cover = document.querySelector<HTMLImageElement>('[data-preview-cover]')!;
   const title = document.querySelector<HTMLElement>('[data-preview-title]')!;
   const description = document.querySelector<HTMLElement>('[data-preview-description]')!;
@@ -157,9 +182,10 @@ const selected = posts[0];
     link.href = row.href;
   }
 
-  function applyOrder() {
-    // Sort a copy so equal reading times always keep the original newest-first order.
-    const ordered = [...rows].sort((a, b) => {
+  function updateList() {
+    // Filter the original newest-first list so tied reading times keep that order.
+    const ordered = rows.filter(row => !filter.value || row.dataset.category === filter.value);
+    ordered.sort((a, b) => {
       switch (sort.value) {
         case 'oldest': return Number(a.dataset.published) - Number(b.dataset.published);
         case 'shortest': return Number(a.dataset.minutes) - Number(b.dataset.minutes);
@@ -171,6 +197,7 @@ const selected = posts[0];
       row.querySelector('.track-index')!.textContent = String(index + 1).padStart(2, '0');
     });
     list.replaceChildren(...ordered);
+    count.textContent = String(ordered.length).padStart(2, '0') + ' TRACKS';
     list.scrollTop = 0;
     if (ordered.length) select(ordered[0]);
   }
@@ -180,12 +207,24 @@ const selected = posts[0];
     const saved = localStorage.getItem(sortKey);
     if (saved && Array.from(sort.options).some(option => option.value === saved)) sort.value = saved;
   } catch { /* Sorting also works when storage is disabled. */ }
-  if (sort.value !== 'newest') applyOrder();
+  const initialCategory = new URL(location.href).searchParams.get('category');
+  if (initialCategory && Array.from(filter.options).some(option => option.value === initialCategory)) {
+    filter.value = initialCategory;
+  }
+  if (filter.value || sort.value !== 'newest') updateList();
+  filter.addEventListener('change', () => {
+    updateList();
+    // Keep the category when returning from a post, without changing the default for fresh visits.
+    const url = new URL(location.href);
+    if (filter.value) url.searchParams.set('category', filter.value);
+    else url.searchParams.delete('category');
+    history.replaceState(history.state, '', url);
+  });
   sort.addEventListener('change', () => {
-    applyOrder();
+    updateList();
     try { localStorage.setItem(sortKey, sort.value); } catch { /* Session only. */ }
   });
-  sort.closest('label')!.hidden = false;
+  controls.hidden = false;
 
   rows.forEach(row => {
     row.addEventListener('pointerenter', event => {
