@@ -1,0 +1,74 @@
+.prose {
+  --code-font: 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', 'Microsoft YaHei', 'PingFang SC', monospace;
+  --code-edge: color-mix(in srgb, var(--line) 68%, var(--surface));
+  --code-accent: #096c78;
+}
+
+:root[data-theme="dark"] .prose {
+  --code-accent: var(--accent-2);
+}
+
+.prose pre {
+  --code-padding: clamp(14px, 2vw, 22px);
+  margin: 1rem 0 1.65rem;
+  padding: 1rem var(--code-padding);
+  overflow-x: auto;
+  border: 1px solid var(--code-edge);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 .9rem/1.75 var(--code-font);
+  tab-size: 4;
+  font-variant-ligatures: none;
+  scrollbar-color: var(--line) transparent;
+}
+
+.prose pre:focus-visible {
+  outline: 2px solid var(--code-accent);
+  outline-offset: 2px;
+}
+
+.prose pre code { font: inherit; }
+
+/* Shiki writes both palettes on each token. The site theme selects one immediately. */
+.prose .astro-code,
+.prose .astro-code span {
+  color: var(--shiki-light, inherit);
+}
+
+:root[data-theme="dark"] .prose .astro-code,
+:root[data-theme="dark"] .prose .astro-code span {
+  color: var(--shiki-dark, inherit);
+}
+
+/* Leave input/output examples unlabelled. Only source code gets a language strip. */
+.prose pre[data-language]:not([data-language="plaintext"], [data-language="text"])::before {
+  content: attr(data-language);
+  display: block;
+  margin: -1rem calc(-1 * var(--code-padding)) .9rem;
+  padding: 10px var(--code-padding);
+  border-bottom: 1px solid var(--code-edge);
+  background: color-mix(in srgb, var(--surface-2) 46%, var(--surface));
+  color: var(--code-accent);
+  font: 700 .7rem/1.4 var(--code-font);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  user-select: none;
+}
+
+.prose p:has(> strong:only-child):has(+ pre) { margin-bottom: .5rem; }
+.prose p:has(> strong:only-child) + pre { margin-top: .5rem; }
+
+.prose code:not(pre code, .math-inline, .math-display) {
+  padding: .12em .36em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--code-accent) 8%, var(--bg));
+  color: var(--code-accent);
+  font: 500 .9em/1.5 var(--code-font);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+
+@media (max-width: 640px) {
+  .prose pre { font-size: .84rem; }
+}

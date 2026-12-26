@@ -13,6 +13,10 @@ export default defineConfig({
       features: { math: true },
       hastPlugins: [imgAttr({ defaults: { loading: 'lazy', decoding: 'async' } })],
     }),
-    shikiConfig: { theme: 'github-dark-default', wrap: true },
+    shikiConfig: {
+      themes: { light: 'github-light-default', dark: 'github-dark-default' },
+      defaultColor: false,
+      wrap: true,
+    },
   },
 });
