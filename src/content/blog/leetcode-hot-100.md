@@ -1,15 +1,14 @@
 ---
-title: LeetCode hot 100
-description: 慢慢更新
-date: 2026-10-28
-category: 学术
-tags:
-  - java
+title: "力扣100题"
+description: "慢慢更新"
+date: 2026-10-09
+category: "学术"
+tags: ["java"]
 draft: false
 featured: false
 cover: /images/posts/ChatGPT Image 2026年5月26日 21_40_45.png
+typora-root-url: ./..\..\..\public
 ---
-
 
 
 
@@ -236,7 +235,7 @@ class Solution {
 
 **示例 1：**
 
-![img](https://aliyun-lc-upload.oss-cn-hangzhou.aliyuncs.com/aliyun-lc-upload/uploads/2018/07/25/question_11.jpg)
+![img](/images/posts/question_11.jpg)
 
 ```
 输入：[1,8,6,2,5,4,8,3,7]

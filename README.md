@@ -2,15 +2,13 @@
 
 Amelife 是一个完整、可静态部署的个人主页与博客项目。它使用 Astro、TypeScript 和 Markdown / MDX，包含首页、文章、分类、标签、归档、搜索、项目、关于与 404 页面，并支持亮色 / 暗色主题。
 
-> 当前仓库中的文章、项目、头像、背景、邮箱、站点 URL 和社交链接都是示例或占位内容，请在公开发布前替换。
-
 ## 主要技术
 
 - Astro（静态输出）
 - TypeScript
 - Markdown / MDX 内容集合
 - Astro Sitemap 与 RSS
-- 无后端的浏览器端文章搜索
+- 浏览器端搜索已发布文章的标题、正文、描述、标签和分类，匹配正文时显示高亮片段
 - CSS 变量主题与浏览器本地主题记忆
 
 ## 本地安装与启动
@@ -81,15 +79,11 @@ featured: false
 
 当前头像为 `public/images/avatars/ameyuri-avatar.jpg`。更换时可覆盖该文件，或在 `src/config.ts` 修改 `avatar` 路径；建议使用正方形图片。
 
-### 修改背景
+### 修改首页图片
 
-背景设置位于 `src/config.ts` 的 `backgrounds`：
+首页使用 `public/images/home/` 中的两套 WebP。屏幕宽度不超过 900px 时加载文件名以 `-mobile.webp` 结尾的小图。背景路径在 `src/config.ts` 中配置。
 
-- `light`：亮色模式背景
-- `dark`：暗色模式背景
-- `overlayLight` / `overlayDark`：保障文字可读性的遮罩
-
-直接替换 `public/images/backgrounds/amelife-dawn.png` 也可以保持配置不变。未来可在首页背景组件附近扩展随机背景、每日背景、分页面背景或视频背景，无需改动文章系统。
+替换 `public/images/backgrounds/amelife-dawn.png` 或 `public/images/chapters/` 下的 JPEG 原图后，在网站目录运行 `node scripts/optimize-home.mjs`，并一同提交更新的 WebP。脚本使用 Astro 安装的可选依赖 sharp。
 
 ### 修改配色
 
@@ -97,7 +91,7 @@ featured: false
 
 ## 增加或修改项目
 
-项目数据集中在 `src/data/projects.ts`。按现有对象结构新增一项即可。项目图片放入 `public/images/projects/`。示例项目的 GitHub 和 Demo 链接目前为 `#`，公开前应替换或删除。
+项目数据集中在 `src/data/projects.ts`。在 `links` 里填写可用的链接和按钮文字，首页的项目数会自动更新。项目卡片的插图在 `src/pages/projects.astro` 中定义。
 
 ## 图片目录
 
@@ -106,7 +100,8 @@ public/images/
 ├── avatars/       # 头像
 ├── backgrounds/   # 首页背景
 ├── categories/    # 分类默认封面
-├── chapters/      # 首页板块图片
+├── chapters/      # 首页板块原图
+├── home/          # 首页桌面和移动版 WebP
 ├── christmas/     # 圣诞装饰
 ├── posts/         # 文章封面与正文图片
 └── projects/      # 项目图片
@@ -159,17 +154,6 @@ git push -u origin main
 2. 把 `src/config.ts` 中的 `siteUrl` 改为同一个地址。
 3. 重新提交并部署，以生成正确的 canonical、Sitemap、RSS 与分享链接。
 
-## 当前占位值与示例数据
-
-- `https://example.com`：站点网址占位值
-- `hello@example.com`：邮箱占位值
-- GitHub 首页链接：尚未指定用户名
-- `src/content/blog/` 中的三篇文章：示例内容
-- `src/data/projects.ts` 中的三个项目：示例项目
-- `public/images/avatars/ameyuri-avatar.jpg`：当前站点头像
-- `public/images/backgrounds/amelife-dawn.png`：当前首页背景
-- 分类、首页板块、文章封面和项目插图均集中存放在 `public/images/` 下的对应目录中
-
 ## 目录结构
 
 ```text
@@ -188,10 +172,10 @@ public/images/        # 集中管理的图片资源
 
 ## 当前没有实现的功能
 
-- 评论系统（文章页已预留位置）
+- 评论系统
 - 数据库（后台直接使用 GitHub，不需要数据库）
 - 视频、随机或每日背景
-- 服务端全文检索（当前搜索标题、描述、分类和标签）
+- 服务端全文检索（当前在浏览器内完成全文搜索）
 - 真实 GitHub 用户名、个人姓名、正式域名与社交账号
 
 这些限制符合当前的静态、易维护目标。

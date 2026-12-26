@@ -1,4 +1,94 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'; import PageHeader from '../components/PageHeader.astro'; import { projects } from '../data/projects';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { projects } from '../data/projects';
 ---
-<BaseLayout title="项目"><PageHeader eyebrow="PROJECTS" title="项目" description="把想法做成能被使用、被看见的小东西。以下均为可删除的示例数据。" /><section class="shell section no-top projects-grid">{projects.map(project=><article class="project-card"><img src={project.image} alt={`${project.name} 示例项目插图`} /><div><div class="eyebrow"><span>{project.status}</span></div><h2>{project.name}</h2><p>{project.description}</p><ul class="stack-list">{project.stack.map(item=><li>{item}</li>)}</ul><div class="project-links">{project.github === '#' ? <span>GitHub · 待添加</span> : <a href={project.github}>GitHub</a>}{project.demo === '#' ? <span>Demo · 待添加</span> : <a href={project.demo}>Demo</a>}</div></div></article>)}</section></BaseLayout>
+<BaseLayout title="项目">
+  <PageHeader eyebrow="PROJECTS" title="项目" description="写下自己的日常，也把喜欢的画面剪成故事。" />
+  <section class="shell section no-top projects-grid">
+    {projects.map(project => (
+      <article class="project-card">
+        <header class="project-art">
+          {project.video ? (
+            <a class="video-cover" href={project.links[0].href} target="_blank" rel="noopener noreferrer"
+              aria-label={`在 B 站观看《${project.video.title}》（新窗口打开）`}>
+              <img src={project.video.cover} alt="" loading="lazy" referrerpolicy="no-referrer" />
+              <span class="video-caption">
+                <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+                  <circle cx="16" cy="16" r="15" fill="#0b121880" stroke="currentColor" />
+                  <path d="M13 9.5 23 16 13 22.5Z" fill="currentColor" />
+                </svg>
+                <strong>{project.video.title}</strong>
+                <small>{project.video.duration}</small>
+              </span>
+            </a>
+          ) : (
+            <div class="deck" aria-hidden="true">
+              {['articles', 'categories', 'tags', 'archive', 'projects', 'about'].map((image, i) =>
+                <span style={`background-image:url('/images/home/${image}-mobile.webp')`}>{String(i + 1).padStart(2, '0')}</span>
+              )}
+            </div>
+          )}
+        </header>
+        <div>
+          <h2>{project.name}</h2>
+          <p>{project.description}</p>
+          <ul class="stack-list">{project.stack.map(item => <li>{item}</li>)}</ul>
+          <div class="project-links">
+            {project.links.map(link => {
+              const external = link.href.startsWith('https://');
+              return (
+                <a href={link.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                  {link.label} <span aria-hidden="true">{external ? '↗' : '→'}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .project-card { position: relative; display: flex; flex-direction: column; }
+  .project-card > div { display: flex; flex-direction: column; flex: 1; }
+  .project-card h2 { margin-top: 0; }
+  .project-card p { margin: 0 0 1rem; }
+  .stack-list { margin-top: auto; }
+  .project-links a:hover { text-decoration: underline; }
+  .project-art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2.6;
+    min-height: 156px;
+    color: white;
+    background: repeating-linear-gradient(115deg, #132028 0 1px, transparent 1px 19px), #0b1218;
+  }
+  .deck { display: flex; width: 80%; height: 76%; gap: 2%; transform: skewX(-7deg); }
+  .deck span {
+    flex: 1;
+    padding: 5px;
+    background: center 22% / cover;
+    background-color: #485260;
+    background-blend-mode: multiply;
+    font: bold .65rem monospace;
+    text-shadow: 0 1px 3px #000;
+  }
+  .deck span:first-child { flex: 4; background-color: white; box-shadow: inset 0 -4px #ff5579; }
+  .video-cover { position: relative; place-self: stretch; overflow: hidden; }
+  .video-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video-caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    padding: clamp(16px, 2vw, 26px);
+    background: linear-gradient(transparent 32%, #060d15ed);
+  }
+  .video-caption strong { font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 32px; }
+  .video-caption small { margin-left: auto; font: 700 .8rem/32px monospace; }
+  .video-cover:is(:hover, :focus-visible) svg { color: var(--accent-2); }
+  .video-cover:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -4px; }
+</style>

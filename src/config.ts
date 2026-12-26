@@ -6,10 +6,8 @@ export const siteConfig = {
   siteUrl: 'https://amelife.pages.dev/', // 占位值：部署后改为真实网址
   avatar: '/images/avatars/ameyuri-avatar.jpg',
   backgrounds: {
-    light: '/images/backgrounds/amelife-dawn.png',
-    dark: '/images/backgrounds/amelife-dawn.png',
-    overlayLight: 'linear-gradient(90deg, rgba(5,20,38,.82), rgba(5,20,38,.35))',
-    overlayDark: 'linear-gradient(90deg, rgba(2,8,20,.88), rgba(2,8,20,.48))',
+    mobile: '/images/home/amelife-dawn-mobile.webp',
+    dark: '/images/home/amelife-dawn.webp',
   },
   navigation: [
     { label: '首页', href: '/' }, { label: '文章', href: '/posts/' },

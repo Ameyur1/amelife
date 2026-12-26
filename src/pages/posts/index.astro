@@ -9,15 +9,15 @@ const selected = posts[0];
   <section class="track-screen shell" data-track-screen>
     <header class="track-toolbar"><a href="/" aria-label="返回首页">←</a><div><small>ARTICLE SELECT</small><strong>文章数据库</strong></div><span>排序 / 最新</span><i>{String(posts.length).padStart(2, '0')} TRACKS</i></header>
     <div class="track-interface">
-      <div class="track-list" role="listbox" aria-label="文章列表">
+      <div class="track-list" role="navigation" aria-label="文章列表">
         {posts.map((post, index) => (
-          <button class:list={['track-row', index === 0 && 'is-selected']} type="button" role="option" aria-selected={index === 0 ? 'true' : 'false'} data-track-row data-title={post.data.title} data-description={post.data.description} data-category={post.data.category} data-date={formatDate(post.data.date)} data-cover={getPostCover(post)} data-position={getPostCoverPosition(post)} data-reading={`${readingTime(post.body)} MIN`} data-tags={post.data.tags.slice(0, 3).map((tag) => `#${tag}`).join('  ')} data-href={`/posts/${post.id}/`}>
+          <a href={`/posts/${post.id}/`} class:list={['track-row', index === 0 && 'is-selected']} data-track-row data-title={post.data.title} data-description={post.data.description} data-category={post.data.category} data-date={formatDate(post.data.date)} data-cover={getPostCover(post)} data-position={getPostCoverPosition(post)} data-reading={`${readingTime(post.body)} MIN`} data-tags={post.data.tags.slice(0, 3).map((tag) => `#${tag}`).join('  ')}>
             <span class="track-index">{String(index + 1).padStart(2, '0')}</span><span class="track-row-copy"><strong>{post.data.title}</strong><small>{post.data.category} / {formatDate(post.data.date)}</small></span><span class="track-level">{readingTime(post.body)}</span>
-          </button>
+          </a>
         ))}
       </div>
       <article class="track-preview">
-        <div class="track-cover-frame"><img data-preview-cover src={getPostCover(selected)} alt="" style={`object-position:${getPostCoverPosition(selected)}`} /><span>AMELIFE RECORD</span></div>
+        <div class="track-cover-frame"><img loading="lazy" data-preview-cover src={getPostCover(selected)} alt="" style={`object-position:${getPostCoverPosition(selected)}`} /><span>AMELIFE RECORD</span></div>
         <div class="track-rating"><span>EZ<br /><b>1</b></span><span class="active">HD<br /><b data-preview-level>{readingTime(selected.body)}</b></span><span>IN<br /><b>12</b></span><span>AT<br /><b>14</b></span><strong>NOTE</strong></div>
         <div class="track-detail"><p data-preview-category>{selected.data.category} / {formatDate(selected.data.date)}</p><h1 data-preview-title>{selected.data.title}</h1><p data-preview-description>{selected.data.description}</p><div><span data-preview-reading>{readingTime(selected.body)} MIN</span><span data-preview-tags>{selected.data.tags.slice(0, 3).map((tag) => `#${tag}`).join('  ')}</span></div></div>
         <a class="track-read" data-preview-link href={`/posts/${selected.id}/`}><span>▷</span><strong>READ</strong></a>
@@ -25,9 +25,75 @@ const selected = posts[0];
     </div>
   </section>
 </BaseLayout>
+<style>
+  @media (min-width: 901px) {
+    .track-list { max-height: max(440px, calc(100dvh - 220px)); overflow-y: auto; padding-right: 30px; }
+  }
+  @media (max-width: 900px) {
+    .track-interface { display: block; min-height: 0; }
+    .track-preview { display: none; }
+    .track-list { max-height: none; overflow: visible; padding: 0; }
+    .track-row, .track-row.is-selected {
+      width: 100%;
+      padding: 13px 6px;
+      transform: none;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      box-shadow: none;
+      grid-template-columns: 26px minmax(0, 1fr) auto 16px;
+    }
+    .track-row::after { content: '›'; position: static; clip-path: none; font-size: 1.25rem; color: var(--accent-strong); }
+    .track-row:active { background: var(--surface); }
+    .track-row-copy strong { white-space: normal; overflow-wrap: anywhere; font-size: 1rem; }
+    .track-row-copy small { font-size: .72rem; color: var(--muted); }
+    .track-level, .track-row.is-selected .track-level {
+      display: inline; width: auto; height: auto; color: var(--muted); font-size: .75rem;
+      background: none; border: none;
+    }
+    .track-level::after { content: ' min'; }
+  }
+</style>
+
 <script>
-  const rows = [...document.querySelectorAll<HTMLButtonElement>('[data-track-row]')];
-  const cover = document.querySelector<HTMLImageElement>('[data-preview-cover]'); const title = document.querySelector<HTMLElement>('[data-preview-title]'); const description = document.querySelector<HTMLElement>('[data-preview-description]'); const category = document.querySelector<HTMLElement>('[data-preview-category]'); const reading = document.querySelector<HTMLElement>('[data-preview-reading]'); const level = document.querySelector<HTMLElement>('[data-preview-level]'); const tags = document.querySelector<HTMLElement>('[data-preview-tags]'); const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]');
-  const select = (row: HTMLButtonElement) => { rows.forEach((item) => { item.classList.toggle('is-selected', item === row); item.setAttribute('aria-selected', String(item === row)); }); if (cover) { cover.src = row.dataset.cover ?? ''; cover.style.objectPosition = row.dataset.position ?? 'center'; } if (title) title.textContent = row.dataset.title ?? ''; if (description) description.textContent = row.dataset.description ?? ''; if (category) category.textContent = `${row.dataset.category ?? ''} / ${row.dataset.date ?? ''}`; if (reading) reading.textContent = row.dataset.reading ?? ''; if (level) level.textContent = (row.dataset.reading ?? '0').replace(' MIN', ''); if (tags) tags.textContent = row.dataset.tags ?? ''; if (link) link.href = row.dataset.href ?? '#'; };
-  rows.forEach((row) => { row.addEventListener('click', () => select(row)); row.addEventListener('pointerenter', () => select(row)); row.addEventListener('dblclick', () => { if (row.dataset.href) location.href = row.dataset.href; }); });
+  const desktop = matchMedia('(min-width: 901px)');
+  const rows = document.querySelectorAll<HTMLAnchorElement>('[data-track-row]');
+  const cover = document.querySelector<HTMLImageElement>('[data-preview-cover]')!;
+  const title = document.querySelector<HTMLElement>('[data-preview-title]')!;
+  const description = document.querySelector<HTMLElement>('[data-preview-description]')!;
+  const category = document.querySelector<HTMLElement>('[data-preview-category]')!;
+  const reading = document.querySelector<HTMLElement>('[data-preview-reading]')!;
+  const level = document.querySelector<HTMLElement>('[data-preview-level]')!;
+  const tags = document.querySelector<HTMLElement>('[data-preview-tags]')!;
+  const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]')!;
+
+  function select(row: HTMLAnchorElement) {
+    if (!desktop.matches || row.classList.contains('is-selected')) return;
+    rows.forEach(item => item.classList.toggle('is-selected', item === row));
+    const data = row.dataset;
+    cover.src = data.cover ?? '';
+    cover.style.objectPosition = data.position ?? 'center';
+    title.textContent = data.title ?? '';
+    description.textContent = data.description ?? '';
+    category.textContent = [data.category, data.date].join(' / ');
+    reading.textContent = data.reading ?? '';
+    level.textContent = (data.reading ?? '0').replace(' MIN', '');
+    tags.textContent = data.tags ?? '';
+    link.href = row.href;
+  }
+
+  rows.forEach(row => {
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') select(row);
+    });
+    row.addEventListener('focus', () => select(row));
+    row.addEventListener('click', event => {
+      // Only a plain desktop mouse click previews. Taps, Enter and modified clicks follow the link.
+      if (!desktop.matches || event.detail !== 1 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (typeof PointerEvent !== 'undefined' && event instanceof PointerEvent ? event.pointerType !== 'mouse' : !matchMedia('(hover: hover)').matches) return;
+      event.preventDefault();
+      select(row);
+    });
+  });
 </script>
